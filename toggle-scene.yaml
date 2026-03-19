@@ -1,0 +1,45 @@
+blueprint:
+  name: Szene Toggle (An/Aus)
+  description: >
+    Schaltet eine Szene ein, wenn die enthaltenen Entitäten ausgeschaltet sind. 
+    Sind bereits alle Entitäten der Szene eingeschaltet, werden sie ausgeschaltet.
+  domain: automation
+  input:
+    target_scene:
+      name: Szene
+      description: Die Szene, die gesteuert werden soll.
+      selector:
+        entity:
+          domain: scene
+    trigger_entity:
+      name: Auslöser
+      description: Der Schalter oder Sensor, der die Automation auslöst (z.B. ein Button).
+      selector:
+        entity:
+
+mode: restart
+
+trigger:
+  - platform: state
+    entity_id: !input trigger_entity
+    to: "on" # Falls dein Taster "on" sendet. Für Buttons ggf. "pressed" anpassen.
+
+variables:
+  the_scene: !input target_scene
+  # Holt die Liste der Entities aus der Szene
+  scene_entities: "{{ state_attr(the_scene, 'entity_id') }}"
+
+action:
+  - if:
+      - condition: template
+        value_template: >-
+          {% set entities = expand(scene_entities) | list %}
+          {{ entities | length > 0 and entities | rejectattr('state', 'eq', 'on') | list | length == 0 }}
+    then:
+      - action: homeassistant.turn_off
+        target:
+          entity_id: "{{ scene_entities }}"
+    else:
+      - action: scene.turn_on
+        target:
+          entity_id: !input target_scene
