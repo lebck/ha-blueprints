@@ -3,6 +3,8 @@ blueprint:
   description: >
     Schaltet eine Szene ein, wenn die enthaltenen Entitäten ausgeschaltet sind. 
     Sind bereits alle Entitäten der Szene eingeschaltet, werden sie ausgeschaltet.
+    Der Auslöser wird als freier Home-Assistant-Trigger gewählt, damit auch
+    Geräte-Trigger wie Doppelklicks verwendet werden können.
   domain: automation
   input:
     target_scene:
@@ -11,18 +13,15 @@ blueprint:
       selector:
         entity:
           domain: scene
-    trigger_entity:
+    trigger_input:
       name: Auslöser
-      description: Der Schalter oder Sensor, der die Automation auslöst (z.B. ein Button).
+      description: Wähle den Trigger aus, z.B. einen Geräte-Trigger für einen Button-Doppelklick.
       selector:
-        entity:
+        trigger:
 
 mode: restart
 
-trigger:
-  - platform: state
-    entity_id: !input trigger_entity
-    to: "on" # Falls dein Taster "on" sendet. Für Buttons ggf. "pressed" anpassen.
+trigger: !input trigger_input
 
 variables:
   the_scene: !input target_scene
